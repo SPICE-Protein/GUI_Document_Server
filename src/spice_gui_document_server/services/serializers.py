@@ -10,6 +10,7 @@ from ..models import (
     DocumentLock,
     DocumentVersion,
     Folder,
+    InventoryItem,
     Library,
     Post,
     TaskComment,
@@ -241,4 +242,33 @@ def event_dict(event: Any) -> dict:
         "payload": event.payload,
         "actor_id": event.actor_id,
         "created_at": iso(event.created_at),
+    }
+
+
+def inventory_dict(item: InventoryItem) -> dict:
+    return {
+        "id": item.id,
+        "library_id": item.library_id,
+        "kind": item.kind,
+        "name": item.name,
+        "alias": item.alias,
+        "description": item.description,
+        "organism": item.organism,
+        "genotype": item.genotype,
+        "sequence": item.sequence,
+        "concentration": item.concentration,
+        "concentration_unit": item.concentration_unit,
+        "quantity": item.quantity,
+        "quantity_unit": item.quantity_unit,
+        "location": item.location or {},
+        "status": item.status,
+        "qc": item.qc,
+        "tags": item.tags or [],
+        "parent_ids": item.parent_ids or [],
+        "project_id": item.project_id,
+        "doc_id": item.doc_id,
+        "created_by": item.created_by,
+        "updated_by": item.updated_by,
+        "created_at": iso(item.created_at),
+        "updated_at": iso(item.updated_at),
     }

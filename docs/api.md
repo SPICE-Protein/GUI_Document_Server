@@ -172,6 +172,18 @@ Boards are lab project boards. A board owns its columns: `id`, `name`, `color`, 
 
 Cards carry a `rev`. Every update and move echoes the current revision; a stale revision returns `409` with the fresh card so the client can merge. Moving into a `done` column stamps `completed_at`; leaving it clears the stamp. A WIP limit rejects a move with `409` unless the body sets `force: true`.
 
+## Inventory
+
+Inventory items belong to a library. Viewers read; editors create, update, import and delete. Deletes are soft. `location` is an object with optional `freezer`, `rack`, `box` and `position` keys.
+
+| Method | Path |
+|---|---|
+| `GET`, `POST` | `/api/libraries/{id}/inventory` |
+| `POST` | `/api/libraries/{id}/inventory/import` |
+| `GET`, `PATCH`, `DELETE` | `/api/inventory/{id}` |
+
+`GET` accepts `kind`, `status` and `q` filters and returns `items`, `total` and `total_quantity`. Create and import accept an optional client `id` (letters, digits, `_` and `-`, up to 40 characters) so desktop records keep their lineage; a create with an id already in use returns `409`, while import upserts by id.
+
 ## Change feed
 
 `GET /api/events?since=<id>&library_id=<id>` reads the persisted feed. `GET /api/events/stream` keeps an SSE connection open with `event: change` frames. The stream accepts the session cookie or `?token=` for EventSource clients that cannot set headers. Events cover documents, folders, locks, threads, posts, boards, tasks, membership and server settings.

@@ -16,6 +16,7 @@ from .api import (
     documents,
     events,
     folders,
+    inventory,
     libraries,
     locks,
     server,
@@ -41,6 +42,7 @@ ROUTERS = [
     locks.router,
     threads.router,
     boards.router,
+    inventory.router,
     events.router,
     admin.router,
 ]

@@ -52,6 +52,7 @@ export interface LibraryDetail extends Library {
 		folders: number;
 		threads: number;
 		boards: number;
+		inventory: number;
 		posts: number;
 		tasks: number;
 		bytes: number;
@@ -297,4 +298,43 @@ export interface AuditEvent {
 	ip: string;
 	user: BriefUser | null;
 	created_at: string;
+}
+
+
+export type InventoryKind = 'strain' | 'plasmid' | 'primer' | 'reagent' | 'sample';
+export type InventoryStatus = 'available' | 'low' | 'depleted' | 'quarantine' | 'archived';
+export type InventoryQc = 'untested' | 'passed' | 'failed';
+
+export interface InventoryLocation {
+	freezer?: string;
+	rack?: string;
+	box?: string;
+	position?: string;
+}
+
+export interface InventoryItem {
+	id: string;
+	library_id: string;
+	kind: InventoryKind;
+	name: string;
+	alias: string;
+	description: string;
+	organism: string;
+	genotype: string;
+	sequence: string;
+	concentration: number | null;
+	concentration_unit: string;
+	quantity: number;
+	quantity_unit: string;
+	location: InventoryLocation;
+	status: InventoryStatus;
+	qc: InventoryQc;
+	tags: string[];
+	parent_ids: string[];
+	project_id: string;
+	doc_id: string;
+	created_by: string;
+	updated_by: string;
+	created_at: string;
+	updated_at: string;
 }

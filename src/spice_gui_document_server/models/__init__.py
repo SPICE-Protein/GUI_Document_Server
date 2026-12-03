@@ -4,6 +4,7 @@ from .base import Base
 from .board import Board, BoardTask, TaskComment, TaskEvent
 from .document import Document, DocumentLock, DocumentVersion, Folder
 from .event import AuditEvent, Event
+from .inventory import InventoryItem
 from .library import Library, LibraryMember
 from .server import Invite, ServerSettings
 from .thread import Post, PostDocument, Thread, ThreadCategory, ThreadRead
@@ -20,6 +21,7 @@ __all__ = [
     "DocumentVersion",
     "Event",
     "Folder",
+    "InventoryItem",
     "Invite",
     "Library",
     "LibraryMember",
