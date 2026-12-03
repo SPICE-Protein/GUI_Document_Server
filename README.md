@@ -1,8 +1,8 @@
-# SPICE GUI Document Server
-
 <p align="center">
   <img src="docs/assets/logo.png" width="96" alt="SPICE GUI icon" />
 </p>
+
+<h1 align="center">SPICE GUI Document Server</h1>
 
 <p align="center"><strong>A small, self-hosted document server for one lab.</strong></p>
 
@@ -41,6 +41,7 @@ The browser interface deliberately cannot read or write file bytes. Content endp
 - Python 3.13
 - [uv](https://docs.astral.sh/uv/)
 - Node.js 22 and pnpm, only if you build the browser interface
+- Docker, if you prefer the container image
 
 ## Quick start
 

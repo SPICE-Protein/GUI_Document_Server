@@ -1,7 +1,7 @@
 [project]
 name = "spice-gui-document-server"
 version = "0.1.0"
-description = "Local-first document server for SPICE GUI: libraries, versions, edit leases, threads and boards"
+description = "Self-hosted document server for SPICE GUI: libraries, versions, edit leases, threads and boards"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [
