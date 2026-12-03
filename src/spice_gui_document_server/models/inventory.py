@@ -1,8 +1,10 @@
 """Lab inventory: strains, plasmids, primers, reagents and samples.
 
-The shape mirrors the SPICE GUI Lab workspace so the desktop app and the web
-view edit the same records: location is a small JSON object, tags and lineage
-are JSON arrays, and every write records the user who made it.
+One inventory per server, not per library: a strain is the lab's strain, and
+the web and every SPICE GUI install read the same rows. The shape mirrors the
+SPICE GUI Lab workspace so both edit the same records: location is a small JSON
+object, tags and lineage are JSON arrays, and every write records the user who
+made it.
 """
 
 from datetime import datetime
@@ -17,7 +19,6 @@ class InventoryItem(Base):
     __tablename__ = "inventory_items"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("inv_"))
-    library_id: Mapped[str] = mapped_column(ForeignKey("libraries.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(16), index=True)
     name: Mapped[str] = mapped_column(String(200), index=True)
     alias: Mapped[str] = mapped_column(String(200), default="")

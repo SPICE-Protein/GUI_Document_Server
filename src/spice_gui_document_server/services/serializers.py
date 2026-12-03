@@ -249,7 +249,6 @@ def event_dict(event: Any) -> dict:
 def inventory_dict(item: InventoryItem) -> dict:
     return {
         "id": item.id,
-        "library_id": item.library_id,
         "kind": item.kind,
         "name": item.name,
         "alias": item.alias,

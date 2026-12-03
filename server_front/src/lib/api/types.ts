@@ -53,7 +53,6 @@ export interface LibraryDetail extends Library {
 		folders: number;
 		threads: number;
 		boards: number;
-		inventory: number;
 		posts: number;
 		tasks: number;
 		bytes: number;
@@ -315,7 +314,6 @@ export interface InventoryLocation {
 
 export interface InventoryItem {
 	id: string;
-	library_id: string;
 	kind: InventoryKind;
 	name: string;
 	alias: string;

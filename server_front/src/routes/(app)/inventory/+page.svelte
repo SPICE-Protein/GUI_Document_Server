@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { getContext } from 'svelte';
 	import { api, errorMessage } from '#lib/api/client.js';
 	import { auth } from '#lib/auth.svelte.js';
 	import { toasts } from '#lib/toast.svelte.js';
-	import { LIBRARY_CONTEXT, type LibraryState } from '#lib/library-context.js';
 	import type { InventoryItem, InventoryKind, InventoryQc, InventoryStatus } from '#lib/api/types.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -16,11 +14,8 @@
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import { Boxes, Pencil, Plus, Search, Trash2 } from '@lucide/svelte';
 
-	const libraryState = getContext<LibraryState>(LIBRARY_CONTEXT);
-	const library = $derived(libraryState.library);
-	const canEdit = $derived(
-		library?.role === 'owner' || library?.role === 'editor' || auth.user?.role === 'admin'
-	);
+	// The inventory belongs to the server, so every account reads and writes it.
+	const canEdit = $derived(!!auth.user);
 
 	const KINDS: InventoryKind[] = ['strain', 'plasmid', 'primer', 'reagent', 'sample'];
 	const STATUSES: InventoryStatus[] = ['available', 'low', 'depleted', 'quarantine', 'archived'];
@@ -94,11 +89,10 @@
 	const quarantineCount = $derived(items.filter((item) => item.status === 'quarantine').length);
 
 	async function load(): Promise<void> {
-		if (!library) return;
 		loading = true;
 		error = '';
 		try {
-			const payload = await api<{ items: InventoryItem[] }>(`/libraries/${library.id}/inventory`);
+			const payload = await api<{ items: InventoryItem[] }>('/inventory');
 			items = payload.items;
 		} catch (caught) {
 			error = errorMessage(caught);
@@ -108,7 +102,7 @@
 	}
 
 	$effect(() => {
-		if (library) void load();
+		void load();
 	});
 
 	function locationText(item: InventoryItem): string {
@@ -189,7 +183,7 @@
 
 	async function save(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
-		if (!library || !name.trim()) return;
+		if (!name.trim()) return;
 		busy = true;
 		formError = '';
 		try {
@@ -202,7 +196,7 @@
 				items = items.map((item) => (item.id === editing?.id ? result.item : item));
 				toasts.success(`Updated ${result.item.name}`);
 			} else {
-				const result = await api<{ item: InventoryItem }>(`/libraries/${library.id}/inventory`, {
+				const result = await api<{ item: InventoryItem }>('/inventory', {
 					method: 'POST',
 					body
 				});
@@ -210,7 +204,6 @@
 				toasts.success(`Added ${result.item.name}`);
 			}
 			open = false;
-			await libraryState.reload();
 		} catch (caught) {
 			formError = caught instanceof Error ? caught.message : errorMessage(caught);
 		} finally {
@@ -224,7 +217,6 @@
 			await api(`/inventory/${item.id}`, { method: 'DELETE' });
 			items = items.filter((row) => row.id !== item.id);
 			toasts.success(`Deleted ${item.name}`);
-			await libraryState.reload();
 		} catch (caught) {
 			toasts.error(`Delete failed: ${errorMessage(caught)}`);
 		}
@@ -234,7 +226,7 @@
 <div class="flex flex-col gap-5">
 	<PageHeader
 		title="Inventory"
-		description="Strains, plasmids, primers, reagents and samples shared with everyone in this library."
+		description="Strains, plasmids, primers, reagents and samples shared by everyone on this server."
 	>
 		<Button onclick={openCreate} disabled={!canEdit}><Plus /> New item</Button>
 	</PageHeader>
@@ -277,7 +269,7 @@
 	{:else if items.length === 0}
 		<EmptyState
 			title="No inventory yet"
-			description="Add the strains, plasmids and primers this library shares, or import them from SPICE GUI."
+			description="Add the strains, plasmids and primers the lab shares, or import them from SPICE GUI."
 		>
 			<Button onclick={openCreate} disabled={!canEdit}><Boxes /> Add the first item</Button>
 		</EmptyState>
@@ -340,7 +332,7 @@
 			<Dialog.Header>
 				<Dialog.Title>{editing ? 'Edit item' : 'New item'}</Dialog.Title>
 				<Dialog.Description>
-					Shared with the library; SPICE GUI reads and writes the same records.
+					Shared with everyone on this server; SPICE GUI reads and writes the same records.
 				</Dialog.Description>
 			</Dialog.Header>
 			<div class="grid gap-4 py-4">

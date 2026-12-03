@@ -53,7 +53,6 @@
 		{ href: 'files', label: 'Files' },
 		{ href: 'threads', label: 'Threads' },
 		{ href: 'boards', label: 'Boards' },
-		{ href: 'inventory', label: 'Inventory' },
 		{ href: 'members', label: 'Members' }
 	];
 </script>
@@ -82,7 +81,6 @@
 					<span>{count(state.library.counts.folders, 'folder')}</span>
 					<span>{count(state.library.counts.threads, 'thread')}</span>
 					<span>{count(state.library.counts.boards, 'board')}</span>
-					<span>{count(state.library.counts.inventory, 'item')}</span>
 					<span>{formatSize(state.library.counts.bytes)}</span>
 				</div>
 			</div>

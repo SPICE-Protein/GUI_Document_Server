@@ -29,7 +29,7 @@ Everything runs in one Python process with SQLite and a content-addressed blob d
 | Edit leases | WebDAV-style leases with TTL and heartbeat. Writes require `If-Match` and the lock header, so two clients cannot silently overwrite each other. |
 | Threads | Categories, Markdown posts, document attachments, read markers, pin/lock/solve moderation. |
 | Boards | Columns with WIP limits, task revisions, priorities, checklists, comments and a per-task activity log. |
-| Inventory | Shared strains, plasmids, primers, reagents and samples with kind, location, quantity, status, QC, tags and lineage. |
+| Inventory | One lab-wide registry of strains, plasmids, primers, reagents and samples with kind, location, quantity, status, QC, tags and lineage. |
 | Change feed | Persisted event log plus an SSE stream for live UI updates. |
 | Accounts | First-run setup, invitation or open registration, personal API tokens with scopes, an optional ORCID iD that SPICE GUI picks up, audit events. |
 
@@ -114,7 +114,7 @@ See [docs/deployment.md](docs/deployment.md) for the full list, systemd, HTTPS a
 
 Threads keep the reasoning next to the files it belongs to. Boards organise lab work: a card carries a revision, a move into a `done` column stamps `completed_at`, and WIP limits reject a move unless the client explicitly forces it.
 
-The Inventory tab holds the strains, plasmids, primers, reagents and samples behind that work. SPICE GUI reads and writes the same records, so a primer added at the bench shows up in the browser and vice versa.
+The Inventory page holds the strains, plasmids, primers, reagents and samples behind that work, shared by every account instead of scoped to a library. SPICE GUI reads and writes the same records, so a primer added at the bench shows up in the browser and vice versa.
 
 ![Thread](docs/assets/thread.png)
 

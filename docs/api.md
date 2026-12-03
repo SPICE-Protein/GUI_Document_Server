@@ -176,12 +176,12 @@ Cards carry a `rev`. Every update and move echoes the current revision; a stale 
 
 ## Inventory
 
-Inventory items belong to a library. Viewers read; editors create, update, import and delete. Deletes are soft. `location` is an object with optional `freezer`, `rack`, `box` and `position` keys.
+The inventory is server-wide, not per library: every signed-in account reads and writes the same rows. Deletes are soft. `location` is an object with optional `freezer`, `rack`, `box` and `position` keys.
 
 | Method | Path |
 |---|---|
-| `GET`, `POST` | `/api/libraries/{id}/inventory` |
-| `POST` | `/api/libraries/{id}/inventory/import` |
+| `GET`, `POST` | `/api/inventory` |
+| `POST` | `/api/inventory/import` |
 | `GET`, `PATCH`, `DELETE` | `/api/inventory/{id}` |
 
 `GET` accepts `kind`, `status` and `q` filters and returns `items`, `total` and `total_quantity`. Create and import accept an optional client `id` (letters, digits, `_` and `-`, up to 40 characters) so desktop records keep their lineage; a create with an id already in use returns `409`, while import upserts by id.

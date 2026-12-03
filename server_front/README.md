@@ -9,11 +9,11 @@ The web client manages metadata and collaboration. It never uploads, previews or
 | Route | What it covers |
 |---|---|
 | `/` | Library cards, document and task totals, recent activity |
-| `/libraries` | Create libraries and open their files, threads, boards, inventory and members |
+| `/libraries` | Create libraries and open their files, threads, boards and members |
 | `/libraries/{id}/files` | Folder tree, metadata, rename, move, delete, version history, live edit leases |
 | `/libraries/{id}/threads` | Categories, threads, replies, read markers, attachments, moderation |
 | `/libraries/{id}/boards` | Columns, WIP limits, drag-and-drop tasks, checklists, comments |
-| `/libraries/{id}/inventory` | Shared strains, plasmids, primers, reagents and samples |
+| `/inventory` | Lab-wide registry of strains, plasmids, primers, reagents and samples |
 | `/admin` | Server identity, registration mode, invites, accounts, audit log, sessions, storage GC |
 | `/account` | Profile (name and login email), password, API tokens |
 

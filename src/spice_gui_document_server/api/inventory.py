@@ -1,4 +1,9 @@
-"""Lab inventory CRUD, scoped to a library."""
+"""Lab inventory CRUD.
+
+The inventory is server-wide: every signed-in account reads and edits the same
+rows, and libraries only group documents, threads and boards. Ids are supplied
+by the desktop app so a synced record keeps its id across installs.
+"""
 
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import func, or_, select
@@ -11,10 +16,6 @@ from ..services.serializers import inventory_dict
 from .deps import CurrentPrincipal, DbSession
 
 router = APIRouter(prefix="/api", tags=["inventory"])
-
-# `require_role` lives in services.permissions; imported here to keep the
-# router's import list short in the same style as boards.py.
-from ..services.permissions import require_role  # noqa: E402
 
 
 async def _item_or_404(db: DbSession, item_id: str) -> InventoryItem:
@@ -35,21 +36,15 @@ def _payload(body: InventoryItemCreate | InventoryItemUpdate) -> dict:
     return data
 
 
-def _rollup(item: InventoryItem) -> float:
-    return float(item.quantity or 0)
-
-
-@router.get("/libraries/{library_id}/inventory")
+@router.get("/inventory")
 async def list_inventory(
-    library_id: str,
     principal: CurrentPrincipal,
     db: DbSession,
     kind: str | None = Query(default=None),
     status: str | None = Query(default=None),
     query: str | None = Query(default=None, alias="q"),
 ) -> dict:
-    await require_role(db, principal.user, library_id, "viewer")
-    filters = [InventoryItem.library_id == library_id, InventoryItem.deleted_at.is_(None)]
+    filters = [InventoryItem.deleted_at.is_(None)]
     if kind:
         filters.append(InventoryItem.kind == kind)
     if status:
@@ -67,18 +62,16 @@ async def list_inventory(
     return {
         "items": [inventory_dict(item) for item in items],
         "total": len(items),
-        "total_quantity": round(sum(_rollup(item) for item in items), 3),
+        "total_quantity": round(sum(float(item.quantity or 0) for item in items), 3),
     }
 
 
-@router.post("/libraries/{library_id}/inventory")
+@router.post("/inventory")
 async def create_inventory_item(
-    library_id: str,
     body: InventoryItemCreate,
     principal: CurrentPrincipal,
     db: DbSession,
 ) -> dict:
-    await require_role(db, principal.user, library_id, "editor")
     item_id = body.id
     if item_id:
         existing = await db.get(InventoryItem, item_id)
@@ -86,7 +79,6 @@ async def create_inventory_item(
             raise HTTPException(status_code=409, detail="inventory id already exists")
     item = InventoryItem(
         **({"id": item_id} if item_id else {}),
-        library_id=library_id,
         created_by=principal.user.id,
         updated_by=principal.user.id,
         **_payload(body),
@@ -95,7 +87,7 @@ async def create_inventory_item(
     await db.flush()
     emit(
         db,
-        library_id=library_id,
+        library_id=None,
         type_="inventory.created",
         payload={"id": item.id, "name": item.name, "kind": item.kind},
         actor=principal.user,
@@ -115,7 +107,6 @@ async def create_inventory_item(
 @router.get("/inventory/{item_id}")
 async def get_inventory_item(item_id: str, principal: CurrentPrincipal, db: DbSession) -> dict:
     item = await _item_or_404(db, item_id)
-    await require_role(db, principal.user, item.library_id, "viewer")
     return {"item": inventory_dict(item)}
 
 
@@ -127,7 +118,6 @@ async def update_inventory_item(
     db: DbSession,
 ) -> dict:
     item = await _item_or_404(db, item_id)
-    await require_role(db, principal.user, item.library_id, "editor")
     data = _payload(body)
     for field, value in data.items():
         setattr(item, field, value)
@@ -135,7 +125,7 @@ async def update_inventory_item(
     item.updated_at = utcnow()
     emit(
         db,
-        library_id=item.library_id,
+        library_id=None,
         type_="inventory.updated",
         payload={"id": item.id, "fields": sorted(data)},
         actor=principal.user,
@@ -155,12 +145,11 @@ async def update_inventory_item(
 @router.delete("/inventory/{item_id}")
 async def delete_inventory_item(item_id: str, principal: CurrentPrincipal, db: DbSession) -> dict:
     item = await _item_or_404(db, item_id)
-    await require_role(db, principal.user, item.library_id, "editor")
     item.deleted_at = utcnow()
     item.updated_by = principal.user.id
     emit(
         db,
-        library_id=item.library_id,
+        library_id=None,
         type_="inventory.deleted",
         payload={"id": item.id, "name": item.name},
         actor=principal.user,
@@ -177,21 +166,18 @@ async def delete_inventory_item(item_id: str, principal: CurrentPrincipal, db: D
     return {"ok": True}
 
 
-@router.post("/libraries/{library_id}/inventory/import")
+@router.post("/inventory/import")
 async def import_inventory(
-    library_id: str,
     body: InventoryImport,
     principal: CurrentPrincipal,
     db: DbSession,
 ) -> dict:
     """Upsert a batch, keeping the ids the desktop app already uses.
 
-    Ids are global, so an id owned by another library is a conflict. A soft
-    deleted row in this library is revived: the desktop cache may predate the
-    delete, and re-importing the same id should restore the record rather than
-    fail the whole batch.
+    A soft deleted row is revived: the desktop cache may predate the delete,
+    and re-importing the same id should restore the record rather than fail
+    the whole batch.
     """
-    await require_role(db, principal.user, library_id, "editor")
     requested = [item.id for item in body.items if item.id]
     rows = (await db.scalars(select(InventoryItem).where(InventoryItem.id.in_(requested)))).all() if requested else []
     existing = {row.id: row for row in rows}
@@ -200,8 +186,6 @@ async def import_inventory(
         data = _payload(entry)
         found = existing.get(entry.id) if entry.id else None
         if found is not None:
-            if found.library_id != library_id:
-                raise HTTPException(status_code=409, detail=f"inventory id is taken: {entry.id}")
             for field, value in data.items():
                 setattr(found, field, value)
             found.deleted_at = None
@@ -211,7 +195,6 @@ async def import_inventory(
             continue
         item = InventoryItem(
             **({"id": entry.id} if entry.id else {}),
-            library_id=library_id,
             created_by=principal.user.id,
             updated_by=principal.user.id,
             **data,
@@ -221,7 +204,7 @@ async def import_inventory(
     await db.flush()
     emit(
         db,
-        library_id=library_id,
+        library_id=None,
         type_="inventory.imported",
         payload={"count": len(saved)},
         actor=principal.user,
@@ -231,7 +214,7 @@ async def import_inventory(
         actor=principal.user,
         action="inventory_import",
         resource_type="inventory",
-        resource_id=library_id,
+        resource_id="",
         detail={"count": len(saved)},
         ip=principal.ip,
     )

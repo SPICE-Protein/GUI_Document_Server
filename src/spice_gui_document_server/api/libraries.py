@@ -8,7 +8,6 @@ from ..models import (
     BoardTask,
     Document,
     Folder,
-    InventoryItem,
     Library,
     LibraryMember,
     Post,
@@ -96,9 +95,6 @@ async def get_library(library_id: str, principal: CurrentPrincipal, db: DbSessio
             .where(Thread.library_id == library_id, Thread.deleted_at.is_(None), Post.deleted_at.is_(None))
         ),
         "boards": await db.scalar(select(func.count(Board.id)).where(Board.library_id == library_id)),
-        "inventory": await db.scalar(
-            select(func.count(InventoryItem.id)).where(InventoryItem.library_id == library_id, InventoryItem.deleted_at.is_(None))
-        ),
         "tasks": await db.scalar(
             select(func.count(BoardTask.id))
             .join(Board, Board.id == BoardTask.board_id)
@@ -305,9 +301,6 @@ async def library_stats(library_id: str, principal: CurrentPrincipal, db: DbSess
             .where(Thread.library_id == library_id, Thread.deleted_at.is_(None), Post.deleted_at.is_(None))
         ),
         "boards": await db.scalar(select(func.count(Board.id)).where(Board.library_id == library_id)),
-        "inventory": await db.scalar(
-            select(func.count(InventoryItem.id)).where(InventoryItem.library_id == library_id, InventoryItem.deleted_at.is_(None))
-        ),
         "tasks": await db.scalar(
             select(func.count(BoardTask.id))
             .join(Board, Board.id == BoardTask.board_id)

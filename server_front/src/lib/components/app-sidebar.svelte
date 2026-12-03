@@ -8,6 +8,7 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import {
+		Boxes,
 		FolderKanban,
 		FolderOpen,
 		Gauge,
@@ -29,7 +30,8 @@
 		{ title: 'Overview', url: '/', icon: Gauge },
 		{ title: 'Libraries', url: '/libraries', icon: Library },
 		{ title: 'Threads', url: '/threads', icon: MessagesSquare },
-		{ title: 'Boards', url: '/boards', icon: FolderKanban }
+		{ title: 'Boards', url: '/boards', icon: FolderKanban },
+		{ title: 'Inventory', url: '/inventory', icon: Boxes }
 	];
 	const management = $derived(
 		auth.isAdmin
