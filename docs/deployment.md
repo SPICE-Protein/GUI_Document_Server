@@ -30,6 +30,17 @@ sudo -u sgds pnpm build
 
 The output stays in `server_front/build`, which is the default `SGDS_FRONTEND_DIR`.
 
+### Docker
+
+The repository builds a multi-stage image that compiles the browser interface and runs the server as uid 10001. The entrypoint creates the schema on every boot, so first start needs no manual command.
+
+```bash
+docker build -t sgds .
+docker run -d --name sgds -p 8000:8000 -v sgds-data:/data sgds
+```
+
+Prebuilt images live at `ghcr.io/spice-protein/gui_document_server`. `main` publishes `edge`; a `v*` tag publishes `latest` and the version tags. The `/data` volume holds the database and the blob directory; mount it as `/data` and back that volume up as a unit. Pass the other settings with `-e SGDS_SECURE_COOKIES=true` and the rest of the table below.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and edit it. Environment variables use the `SGDS_` prefix.

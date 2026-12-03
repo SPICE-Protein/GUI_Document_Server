@@ -4,7 +4,14 @@
   <img src="docs/assets/logo.png" width="96" alt="SPICE GUI icon" />
 </p>
 
-<p align="center"><strong>A small, local-first document server for one lab.</strong></p>
+<p align="center"><strong>A small, self-hosted document server for one lab.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/SPICE-Protein/GUI_Document_Server/releases/latest"><img src="https://img.shields.io/github/v/release/SPICE-Protein/GUI_Document_Server?style=flat-square" alt="Latest release" /></a>
+  <a href="https://github.com/SPICE-Protein/GUI_Document_Server/actions/workflows/docker.yml"><img src="https://github.com/SPICE-Protein/GUI_Document_Server/actions/workflows/docker.yml/badge.svg" alt="Docker build" /></a>
+  <img src="https://img.shields.io/badge/python-3.13-blue?style=flat-square" alt="Python 3.13" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License" /></a>
+</p>
 
 SGDS is the optional shared server for SPICE GUI. It keeps libraries, file metadata, versions, edit leases, discussion threads and experiment boards on a machine your lab controls. SPICE GUI moves the file contents with an API token; the browser interface manages everything around those files: folders, version history, who is editing what, threads, boards, accounts and the audit log.
 
@@ -61,6 +68,26 @@ uv run sgds create-token --email admin@lab.org --name "SPICE GUI" --scope docume
 In SPICE GUI, open **Settings → Document server**, enter the server URL and paste the token.
 
 Without a front-end build the API and `/api/docs` still work; the root path just has no interface.
+
+### Docker
+
+The image builds the browser interface, installs the locked Python dependencies, creates the schema on first boot and runs as uid 10001.
+
+```bash
+docker build -t sgds .
+docker run -d --name sgds -p 8000:8000 -v sgds-data:/data sgds
+```
+
+Open `http://localhost:8000` and create the first administrator on the setup page. The `/data` volume holds `sgds.db` and `storage/blobs`; back up the whole volume, not just the database. Run one container per database.
+
+Images are published to GHCR from `main` as `edge`, and from `v*` tags as versioned images plus `latest`:
+
+```bash
+docker run -d --name sgds -p 8000:8000 -v sgds-data:/data \
+  ghcr.io/spice-protein/gui_document_server:latest
+```
+
+Set `SGDS_SECURE_COOKIES=true` when a reverse proxy terminates HTTPS. See [docs/deployment.md](docs/deployment.md) for the proxy, backup and upgrade steps.
 
 ## Configuration
 
