@@ -1,0 +1,64 @@
+[project]
+name = "spice-gui-document-server"
+version = "0.1.0"
+description = "Local-first document server for SPICE GUI: libraries, versions, edit leases, threads and boards"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "redelectricity", email = "redelectricity@outlook.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.165.0",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "aiosqlite>=0.22.1",
+    "pydantic-settings>=2.16.3",
+    "argon2-cffi>=25.1.0",
+    "sse-starlette>=3.7.1",
+    "python-multipart>=0.0.34",
+]
+
+[project.scripts]
+sgds = "spice_gui_document_server.cli:app"
+spice-gui-document-server = "spice_gui_document_server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.15.0",
+]
+
+[tool.uv]
+# The Tsinghua mirror is tried first. Packages it does not carry fall back to
+# PyPI; `scripts/uv.sh` routes PyPI through the local proxy while leaving the
+# mirror direct (NO_PROXY), so the mirror stays fast and the fallback still works.
+index-strategy = "first-index"
+
+[[tool.uv.index]]
+name = "tuna"
+url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple"
+default = true
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+
+[tool.ruff]
+line-length = 132
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# FastAPI declares multipart/form parameters as `File(...)` / `Form(...)` defaults.
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
