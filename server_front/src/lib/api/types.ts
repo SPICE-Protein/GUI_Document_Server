@@ -11,6 +11,7 @@ export interface User extends BriefUser {
 	username: string;
 	role: 'admin' | 'user';
 	disabled: boolean;
+	orcid: string | null;
 	created_at: string | null;
 	last_login_at: string | null;
 }

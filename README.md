@@ -31,7 +31,7 @@ Everything runs in one Python process with SQLite and a content-addressed blob d
 | Boards | Columns with WIP limits, task revisions, priorities, checklists, comments and a per-task activity log. |
 | Inventory | Shared strains, plasmids, primers, reagents and samples with kind, location, quantity, status, QC, tags and lineage. |
 | Change feed | Persisted event log plus an SSE stream for live UI updates. |
-| Accounts | First-run setup, invitation or open registration, personal API tokens with scopes, audit events. |
+| Accounts | First-run setup, invitation or open registration, personal API tokens with scopes, an optional ORCID iD that SPICE GUI picks up, audit events. |
 
 The browser interface deliberately cannot read or write file bytes. Content endpoints accept only API tokens; a browser session can rename a file or inspect its versions but cannot download it. That split is enforced in the API, not hidden in the UI.
 

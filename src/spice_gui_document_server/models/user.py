@@ -20,6 +20,9 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Self-declared ORCID iD, stored in the dashed form. Unique so one iD cannot
+    # sign two accounts. Added to existing databases by create_schema().
+    orcid: Mapped[str | None] = mapped_column(String(19), unique=True, index=True, nullable=True)
 
     sessions: Mapped[list["Session"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     tokens: Mapped[list["ApiToken"]] = relationship(back_populates="user", cascade="all, delete-orphan")

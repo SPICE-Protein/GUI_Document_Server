@@ -40,6 +40,7 @@ def user_dict(user: User) -> dict:
         **user_brief(user),
         "role": user.role,
         "disabled": user.disabled,
+        "orcid": user.orcid,
         "created_at": iso(user.created_at),
         "last_login_at": iso(user.last_login_at),
     }

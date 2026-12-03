@@ -258,6 +258,15 @@ async def update_me(body: ProfileUpdate, principal: CurrentPrincipal, db: DbSess
             user.username = email
     if body.display_name is not None:
         user.display_name = body.display_name.strip() or user.username
+    if "orcid" in body.model_fields_set:
+        orcid = body.orcid or ""
+        if orcid:
+            taken = await db.scalar(select(User.id).where(User.orcid == orcid, User.id != user.id))
+            if taken is not None:
+                raise HTTPException(status_code=409, detail="ORCID iD is already linked to another account")
+            user.orcid = orcid
+        else:
+            user.orcid = None
     audit(
         db,
         actor=user,

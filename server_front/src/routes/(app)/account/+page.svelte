@@ -21,6 +21,7 @@
 
 	let profileName = $state('');
 	let profileEmail = $state('');
+	let profileOrcid = $state('');
 	let profileBusy = $state(false);
 	let profileError = $state('');
 	let seededUser = $state<string | null>(null);
@@ -71,6 +72,7 @@
 		seededUser = user.id;
 		profileName = user.display_name ?? '';
 		profileEmail = user.username;
+		profileOrcid = user.orcid ?? '';
 	});
 
 	async function saveProfile(event: SubmitEvent): Promise<void> {
@@ -78,6 +80,7 @@
 		profileError = '';
 		const name = profileName.trim();
 		const email = profileEmail.trim().toLowerCase();
+		const orcid = profileOrcid.trim();
 		if (!name) {
 			profileError = 'Enter a name.';
 			return;
@@ -88,9 +91,10 @@
 		}
 		profileBusy = true;
 		try {
-			await auth.updateProfile(name, email);
+			await auth.updateProfile(name, email, orcid);
 			profileName = auth.user?.display_name ?? name;
 			profileEmail = auth.user?.username ?? email;
+			profileOrcid = auth.user?.orcid ?? '';
 			toasts.success('Profile updated.');
 		} catch (caught) {
 			profileError = errorMessage(caught);
@@ -260,6 +264,19 @@
 						maxlength={64}
 						bind:value={profileEmail}
 					/>
+				</Field.Field>
+				<Field.Field class="sm:col-span-2">
+					<Field.Label for="profile-orcid">ORCID iD</Field.Label>
+					<Input
+						id="profile-orcid"
+						placeholder="0000-0000-0000-0000"
+						maxlength={64}
+						bind:value={profileOrcid}
+					/>
+					<p class="text-xs text-muted-foreground">
+						Optional. SPICE GUI reads it after connecting and uses the public record for ELN
+						signatures and exports. Enter an iD or an orcid.org URL; leave it empty to unlink.
+					</p>
 				</Field.Field>
 				<div class="flex flex-wrap items-center gap-3 sm:col-span-2">
 					<Button type="submit" class="w-fit" disabled={profileBusy}>

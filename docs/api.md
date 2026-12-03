@@ -45,6 +45,8 @@ Administrators update identity at `PATCH /api/admin/settings`:
 }
 ```
 
+`GET /api/auth/me` returns the signed-in account, including `orcid` (`null` when unset). `PATCH /api/auth/me` accepts `display_name`, `email` and `orcid`; an empty `orcid` clears the link, and an iD already used by another account returns `409`. The iD is checksum-checked, self-declared (no OAuth), and SPICE GUI copies it into its local identity on connect.
+
 ## Libraries and members
 
 | Method | Path | Purpose |

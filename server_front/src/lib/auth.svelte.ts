@@ -73,10 +73,10 @@ class AuthStore {
 		this.applySession(payload);
 	}
 
-	async updateProfile(displayName: string, email: string): Promise<void> {
+	async updateProfile(displayName: string, email: string, orcid = ''): Promise<void> {
 		const payload = await api<{ user: User }>('/auth/me', {
 			method: 'PATCH',
-			body: { display_name: displayName, email }
+			body: { display_name: displayName, email, orcid }
 		});
 		this.user = payload.user;
 	}
